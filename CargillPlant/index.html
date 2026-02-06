@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background: #eef2f5; padding-top: 50px; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: inline-block; width: 380px; border-top: 12px solid #005a87; }
+        h1 { color: #005a87; margin-bottom: 5px; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #444; }
+        select, button { width: 100%; padding: 15px; margin: 10px 0; font-size: 1.1rem; border-radius: 10px; border: 1px solid #ddd; }
+        button { background: #005a87; color: white; cursor: pointer; border: none; transition: 0.3s; }
+        button:hover { background: #0078b3; transform: scale(1.02); }
+        #status { margin-top: 20px; font-weight: bold; font-size: 1.3rem; padding: 20px; border-radius: 10px; display: none; }
+        .grant { background: #d4edda; color: #155724; }
+        .deny { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Cargill Plant App</h1>
+        <p>Security Level: <b>PAM Enabled</b></p>
+        
+        <label>Identify Yourself:</label>
+        <select id="user">
+            <option value="Guest">Guest</option>
+            <option value="Manager">Manager</option>
+            <option value="Admin">⭐ Admin</option>
+        </select>
+
+        <label>Current Location:</label>
+        <select id="location">
+            <option value="Park">The Park 🌳</option>
+            <option value="Home">Home 🏠</option>
+            <option value="Plant">Cargill Plant 🏗️</option>
+        </select>
+
+        <button onclick="askTheBackend()">Ask the Robot Brain</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        async function askTheBackend() {
+            const user = document.getElementById('user').value;
+            const location = document.getElementById('location').value;
+            const statusDiv = document.getElementById('status');
+
+            const response = await fetch('http://localhost:8080/check-access', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user, location })
+            });
+
+            const data = await response.json();
+            statusDiv.style.display = "block";
+            statusDiv.innerHTML = data.message;
+            statusDiv.className = data.allowed ? "grant" : "deny";
+        }
+    </script>
+</body>
+</html>
